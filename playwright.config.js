@@ -32,6 +32,7 @@ export default defineConfig({
  timeout: 120000,
 expect: { timeout: 60000 },
 use: {
+  storageState: 'playwright/.auth/sf.json',
   screenshot: 'only-on-failure',
   video: 'retain-on-failure',
   trace: 'retain-on-failure',

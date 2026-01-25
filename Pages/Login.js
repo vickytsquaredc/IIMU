@@ -62,6 +62,15 @@ export class LoginPage {
         this.LoginRegistor_Button = page.locator("//*[contains(text(),'Register')]");
         this.LoginHomePage_Assert = page.locator("//*[contains(text(),'Welcome Aboard! Your Journey Starts Here.')]");
 
+
+        //********************************SF Integration********************************************* */
+
+            this.SFLoginMail_Input = page.locator("//*[contains(@type,'email')]");
+            this.SFLoginPassword_Input = page.locator("//*[contains(@type,'password')]");
+            this.SFLoginReminMe_Button = page.locator("//*[contains(@id,'rememberUn')]");
+            this.SFLoginSubmit_Button = page.locator("//*[contains(@type,'submit')]");
+            this.SFMenu_Button = page.locator("//*[contains(@title,'App Launcher')]");
+
     }
 
     // async BaseURL() {
@@ -210,6 +219,7 @@ export class LoginPage {
         await this.Login_Button.click();
 
         // 5) Reset password
+
         await this.NewResetPassword_input.waitFor({ state: "visible", timeout: 60000 });
 
         const newPassword = password + "@1A"; // safer than reusing temp password
@@ -243,9 +253,29 @@ export class LoginPage {
 
     }
 
+    async SF_Registration_Integration(SFMailID, SFPassword) {
+        await this.page.goto('https://test.salesforce.com', {
+            waitUntil: 'domcontentloaded',
+            timeout: 60000
+        });
+
+        await this.SFLoginMail_Input.fill(SFMailID);
+        await this.SFLoginPassword_Input.fill(SFPassword);
+
+        await this.SFLoginReminMe_Button.click();
+
+        // login click usually triggers navigation
+        await Promise.all([
+            this.page.waitForNavigation({ waitUntil: 'networkidle', timeout: 60000 }),
+            this.SFLoginSubmit_Button.click()
+        ]);
+
+        await this.context().storageState({ path: 'playwright/.auth/sf.json' });
+        // now wait for App Launcher to be visible/clickable
+        await this.SFMenu_Button.waitFor({ state: 'visible', timeout: 60000 });
+        await this.SFMenu_Button.click();
+
+    }
 
 
-    
-
-
-}
+    }
